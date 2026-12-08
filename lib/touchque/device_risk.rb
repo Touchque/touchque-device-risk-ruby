@@ -3,6 +3,7 @@
 require_relative "device_risk/version"
 require_relative "device_risk/errors"
 require_relative "device_risk/util"
+require_relative "device_risk/request_id"
 require_relative "device_risk/http"
 require_relative "device_risk/bot_check"
 require_relative "device_risk/client"

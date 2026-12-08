@@ -59,7 +59,10 @@ module Touchque
       # Anything left nil falls back to the environment: TQ_API_KEY, TQ_API_SECRET and
       # TQ_API_URL (default https://api.touchque.com): the same key and secret as the main
       # Touchque gem. +timeout+ is seconds per request.
-      def initialize(api_key: nil, api_secret: nil, base_url: nil, timeout: 10)
+      # +request_id+: a callable returning your own request id for the current call, sent as
+      # X-Request-Id (1-64 of A-Z a-z 0-9 . _ -); called once per API request. When it is nil,
+      # returns nil or returns an invalid id, the SDK sends "rq_" and 16 random characters.
+      def initialize(api_key: nil, api_secret: nil, base_url: nil, timeout: 10, request_id: nil)
         api_key ||= ENV.fetch("TQ_API_KEY", nil)
         api_secret ||= ENV.fetch("TQ_API_SECRET", nil)
         base_url ||= ENV["TQ_API_URL"].to_s.empty? ? DEFAULT_BASE_URL : ENV.fetch("TQ_API_URL")
@@ -67,7 +70,8 @@ module Touchque
         raise ConfigError, "api_key must start with \"tq_\". Did you accidentally swap api_key and api_secret?" unless api_key.start_with?("tq_")
 
         Util.assert_safe_url!(base_url, "base_url")
-        @http = HTTP.new(api_key: api_key, api_secret: api_secret, base_url: base_url.chomp("/"), timeout: timeout)
+        @http = HTTP.new(api_key: api_key, api_secret: api_secret, base_url: base_url.chomp("/"), timeout: timeout,
+                         request_id: request_id)
       end
 
       # Never shows the API key or secret.
